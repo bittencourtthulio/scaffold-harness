@@ -1,0 +1,21 @@
+{
+  "name": "scaffold-harness",
+  "version": "1.0.0",
+  "description": "Gera um harness de agentes completo (orquestrador + agents de domínio + reviewer, hooks/plugins de escopo/guard/stop, rules, skills e commands) para o projeto atual — derivando tudo do próprio projeto e materializando para Claude Code e/ou OpenCode.",
+  "author": {
+    "name": "Thulio Bittencourt",
+    "url": "https://github.com/bittencourtthulio"
+  },
+  "homepage": "https://github.com/bittencourtthulio/scaffold-harness",
+  "repository": "https://github.com/bittencourtthulio/scaffold-harness",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "opencode",
+    "skill",
+    "scaffold",
+    "agents",
+    "harness",
+    "hooks"
+  ]
+}
