@@ -141,10 +141,15 @@ skill → [cria .claude/ e .opencode/, valida os hooks/plugins, relata a árvore
   - **Complexidade ciclomática** — caminhos independentes (`if/else/for/while`) por função.
   - **Índice de manutenibilidade** (0–100) — LOC + complexidade + volume de Halstead.
   - **Duplicação de código** (%) — linhas copiadas/coladas.
+  - **Cobertura de código** (do diff) — % de linhas/branches novas exercitadas pela suíte.
+  - **Pirâmide de testes** — distribuição certa de unit/integração/E2E para o que mudou.
+  - **Segurança & dependências** — audit de deps (CVE), SAST e secret scan no diff.
 
-  A ferramenta é detectada da stack do projeto (`eslint`/`radon`/`gocyclo`/`pmd`/`jscpd`/
-  SonarQube…) e os limiares saem do projeto (ou usam os padrões). Detalhes em
-  [`code-metrics.md`](skills/scaffolding-agent-harness/references/code-metrics.md).
+  A ferramenta é detectada da stack do projeto (`eslint`/`radon`/`gocyclo`/`pmd`/`jscpd`,
+  `vitest`/`coverage`/`diff-cover`, `osv-scanner`/`semgrep`/`gitleaks`/`npm audit`…) e os
+  limiares saem do projeto (ou usam os padrões). Detalhes em
+  [`code-metrics.md`](skills/scaffolding-agent-harness/references/code-metrics.md) e
+  [`test-and-quality-gates.md`](skills/scaffolding-agent-harness/references/test-and-quality-gates.md).
 
 ---
 
@@ -165,7 +170,8 @@ scaffold-harness/
 │           ├── architecture.md               # a "forma" comum
 │           ├── claude-code-target.md         # materialização em .claude/
 │           ├── opencode-target.md            # materialização em .opencode/ (plugins TS)
-│           ├── code-metrics.md               # métricas de review/entrega + limiares + tooling
+│           ├── code-metrics.md               # complexidade/manutenibilidade/duplicação + limiares + tooling
+│           ├── test-and-quality-gates.md     # cobertura/pirâmide de testes/segurança & deps + limiares + tooling
 │           └── origem-scaffold-claude.md     # comando original que originou a skill
 └── examples/
     └── README.md
