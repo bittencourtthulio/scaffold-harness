@@ -136,6 +136,15 @@ skill → [cria .claude/ e .opencode/, valida os hooks/plugins, relata a árvore
   revisa e entrega com a saída real colada.
 - **Contratação de novos domínios.** Se um pedido futuro cair fora dos domínios cobertos,
   o orquestrador cria o agent + hooks/plugins + rule novos no mesmo padrão.
+- **Métricas de qualidade nos commands de review e entrega.** Ambos medem, reportam (com
+  saída real) e **bloqueiam acima dos limiares**:
+  - **Complexidade ciclomática** — caminhos independentes (`if/else/for/while`) por função.
+  - **Índice de manutenibilidade** (0–100) — LOC + complexidade + volume de Halstead.
+  - **Duplicação de código** (%) — linhas copiadas/coladas.
+
+  A ferramenta é detectada da stack do projeto (`eslint`/`radon`/`gocyclo`/`pmd`/`jscpd`/
+  SonarQube…) e os limiares saem do projeto (ou usam os padrões). Detalhes em
+  [`code-metrics.md`](skills/scaffolding-agent-harness/references/code-metrics.md).
 
 ---
 
@@ -156,6 +165,7 @@ scaffold-harness/
 │           ├── architecture.md               # a "forma" comum
 │           ├── claude-code-target.md         # materialização em .claude/
 │           ├── opencode-target.md            # materialização em .opencode/ (plugins TS)
+│           ├── code-metrics.md               # métricas de review/entrega + limiares + tooling
 │           └── origem-scaffold-claude.md     # comando original que originou a skill
 └── examples/
     └── README.md

@@ -118,6 +118,10 @@ usuário para rodar comandos.
 O **reviewer** é read-only: audita o diff contra as rules, roda build/lint/test/typecheck
 mas **nada que mude o repo**, e emite achados `[SEVERIDADE] título / File / Rule / Detail
 / Fix` (BLOQUEANTE / IMPORTANTE / SUGESTÃO) + Summary com saída real e veredito de merge.
+Além disso, o reviewer **mede e reporta três métricas de qualidade** sobre o código tocado
+pelo diff — **complexidade ciclomática**, **índice de manutenibilidade** (0–100) e
+**duplicação de código** (%) — e as aplica como gate (BLOQUEANTE acima dos limiares).
+Ferramentas e limiares saem do projeto; ver [references/code-metrics.md](references/code-metrics.md).
 
 ---
 
@@ -149,6 +153,11 @@ Crie `.claude/rules/` (e/ou referencie nas prompts dos agents OpenCode):
   regra com o *porquê* — o que quebra se violar), e uma de **convenções gerais** (tipagem,
   nomenclatura, formato de resposta/erro, fonte de verdade de tipos, fronteiras de pacote,
   política de testes). Não invente constraints que o projeto não tem.
+- **Rule de métricas de código** (`rules/metricas-de-codigo.md`): os limiares de
+  complexidade ciclomática, índice de manutenibilidade e duplicação, e as ferramentas
+  escolhidas — fonte de verdade compartilhada pelo reviewer e pelo command de entrega.
+  Use os limiares do projeto se ele declarar algum; senão, os padrões de
+  [references/code-metrics.md](references/code-metrics.md).
 - **Rules de domínio** em `rules/<dominio>/<regra>.md`: os **gotchas** de cada domínio
   que não se inferem lendo um arquivo isolado.
 - Cada rule: título curto, bullets densos, links `[[nome]]` para rules relacionadas. Só
@@ -184,11 +193,19 @@ Crie commands que **despacham o orquestrador** para os fluxos recorrentes:
 
 - um comando de **implementação ponta-a-ponta** (clarificação → plano → execução TDD →
   verificação → review);
-- um comando de **review** read-only do diff (despacha só o reviewer);
+- um comando de **review** read-only do diff (despacha só o reviewer) que, além dos
+  achados, **mede e reporta** complexidade ciclomática, índice de manutenibilidade e
+  duplicação de código, bloqueando acima dos limiares;
 - comandos de **diagnóstico de bug** (read-only) e **correção de bug** (corrige na
   causa-raiz com TDD, fecha com reviewer);
-- um comando de **deploy/entrega** que roda os verificadores reais antes de qualquer
-  publicação, e só faz git/deploy **sob pedido explícito**.
+- um comando de **deploy/entrega** que roda os verificadores reais **e os três medidores
+  de métricas** antes de qualquer publicação, **não libera** se alguma métrica estourar o
+  limiar, e só faz git/deploy **sob pedido explícito**.
+
+As três métricas (complexidade ciclomática, índice de manutenibilidade 0–100, duplicação
+de código %), seus limiares e a detecção de ferramenta por linguagem estão em
+[references/code-metrics.md](references/code-metrics.md) — leia antes de gerar os commands
+de review e entrega.
 
 Locais: **Claude Code** `.claude/commands/<nome>.md`; **OpenCode** `.opencode/command/<nome>.md`.
 Cada command: frontmatter com `description`; corpo com fases, **Uso** (`/<comando> <args>`)
@@ -218,6 +235,9 @@ e agentes/refs envolvidos. Nada de passos manuais para o usuário — tudo via f
 - ✅ O escopo fechado é imposto por hook/plugin, não só por texto no prompt.
 - 🚩 O reviewer tem Edit/Write, ou seu guard não bloqueia mutação de fato.
 - ✅ Os gates de stop exigem verde real (test/build/validate) com saída colada.
+- ✅ Os commands de review e entrega medem e reportam complexidade ciclomática,
+  manutenibilidade e duplicação, com saída real, e bloqueiam acima dos limiares.
+- 🚩 Você "estimou" as métricas de cabeça em vez de rodar um medidor real → meça, cole a saída.
 - 🚩 Você criou domínio/skill/command que o projeto não justifica → menos, porém certo.
 - ✅ Se já existe `.claude/`/`.opencode/`, você estendeu preservando customizações.
 
@@ -229,5 +249,8 @@ e agentes/refs envolvidos. Nada de passos manuais para o usuário — tudo via f
 - [ ] Reviewer impedido de mutar o repo por hook/plugin (não só prompt).
 - [ ] Rules incondicionais + de domínio criadas (e citadas nos agents OpenCode).
 - [ ] Skills e commands só onde o projeto justifica.
+- [ ] Commands de review e entrega medem complexidade ciclomática, manutenibilidade e
+      duplicação (ferramenta detectada do projeto) e bloqueiam acima dos limiares; rule
+      `metricas-de-codigo` criada e citada no reviewer.
 - [ ] Hooks validados (shebang, +x, parse, scope test); plugins TS no formato correto.
 - [ ] Relatório final entregue ao usuário com a árvore por runtime.
